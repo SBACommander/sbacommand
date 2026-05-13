@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBAcommand — SBA Mastery, On Demand</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f1;
+  --surface:#ffffff;
+  --border:#e4e2dd;
+  --border-strong:#ccc9c2;
+  --navy:#0d1f3c;
+  --navy-light:#1e3a6e;
+  --gold:#c8931a;
+  --gold-light:#f5e6c4;
+  --gold-mid:#e8b84a;
+  --text:#1a1a1a;
+  --text-2:#5a5650;
+  --text-3:#9a9590;
+  --blue:#1a4fa0;
+  --blue-light:#e8f0fb;
+  --green:#1a7a50;
+  --green-light:#e4f5ed;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh}
+
+/* TOP HEADER */
+.top-bar{
+  width:100%;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:30px;height:30px;border-radius:7px;
+  background:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:16px;height:16px;fill:none;stroke:var(--gold-mid);stroke-width:2.5px}
+.logo-name{
+  font-family:'Instrument Serif',serif;font-size:20px;color:var(--navy);
+  letter-spacing:-0.3px;line-height:1;
+}
+.logo-name em{color:var(--gold);font-style:normal}
+.top-right{display:flex;align-items:center;gap:8px}
+.top-pill{
+  font-size:10.5px;font-weight:500;padding:4px 10px;border-radius:20px;
+  letter-spacing:0.3px;color:var(--text-2);background:var(--bg);
+  border:1px solid var(--border);
+}
+.top-pill.live::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#3cb87a;margin-right:5px;vertical-align:middle}
+
+/* PAGE LAYOUT */
+.page{width:100%;max-width:720px;padding:40px 20px 120px;flex:1;display:flex;flex-direction:column;gap:0}
+
+/* WELCOME HERO */
+.hero{text-align:center;padding:48px 0 36px;flex-shrink:0}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.hero-eyebrow-dot{width:4px;height:4px;border-radius:50%;background:var(--gold-mid)}
+.hero-title{
+  font-family:'Instrument Serif',serif;font-size:38px;color:var(--navy);
+  line-height:1.18;letter-spacing:-0.5px;margin-bottom:12px;
+}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:15px;color:var(--text-2);line-height:1.6;max-width:480px;margin:0 auto 32px}
+
+/* SEARCH BOX */
+.search-wrap{
+  background:var(--surface);border:1.5px solid var(--border-strong);
+  border-radius:16px;padding:14px 14px 14px 18px;
+  display:flex;align-items:flex-end;gap:10px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.search-wrap:focus-within{
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(13,31,60,0.08),0 2px 8px rgba(0,0,0,0.06);
+}
+#ui{
+  flex:1;border:none;outline:none;resize:none;
+  font-family:'Inter',sans-serif;font-size:15px;color:var(--text);
+  line-height:1.55;background:transparent;
+  min-height:24px;max-height:120px;scrollbar-width:none;
+}
+#ui::-webkit-scrollbar{display:none}
+#ui::placeholder{color:var(--text-3)}
+.ask-btn{
+  height:38px;padding:0 18px;border-radius:10px;border:none;cursor:pointer;
+  background:var(--navy);color:white;font-family:'Inter',sans-serif;
+  font-size:13px;font-weight:500;flex-shrink:0;
+  display:flex;align-items:center;gap:6px;
+  transition:background 0.15s,transform 0.1s;white-space:nowrap;
+}
+.ask-btn:hover{background:var(--navy-light)}
+.ask-btn:active{transform:scale(0.97)}
+.ask-btn:disabled{background:#c0bdb8;cursor:not-allowed;transform:none}
+.ask-btn svg{width:13px;height:13px;fill:white}
+
+/* CHIP SUGGESTIONS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:18px}
+.chip{
+  font-size:12px;font-weight:400;color:var(--text-2);
+  background:var(--surface);border:1px solid var(--border);
+  padding:6px 13px;border-radius:20px;cursor:pointer;
+  transition:all 0.15s;line-height:1;
+}
+.chip:hover{border-color:var(--navy);color:var(--navy);background:var(--bg)}
+
+/* CONVERSATION */
+.convo{display:flex;flex-direction:column;gap:24px;padding-top:8px}
+
+/* USER TURN */
+.turn-user{display:flex;justify-content:flex-end}
+.user-bubble{
+  background:var(--navy);color:white;
+  padding:12px 17px;border-radius:18px;border-bottom-right-radius:5px;
+  font-size:14px;line-height:1.6;max-width:82%;
+}
+
+/* AI TURN */
+.turn-ai{display:flex;flex-direction:column;gap:0}
+.ai-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;border-top-left-radius:5px;overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05);
+}
+
+/* BOTTOM LINE */
+.bl-wrap{padding:16px 20px 14px;border-bottom:1px solid var(--border)}
+.bl-label{
+  display:flex;align-items:center;gap:5px;margin-bottom:8px;
+}
+.bl-label-txt{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
+.bl-label-line{height:1px;width:20px;background:var(--gold-light)}
+.bl-text{font-size:14.5px;line-height:1.65;color:var(--text)}
+.bl-text strong{font-weight:600;color:var(--navy)}
+
+/* CITATIONS */
+.cit-wrap{padding:9px 20px;border-bottom:1px solid var(--border);background:#fafaf8;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cit-eyebrow{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);flex-shrink:0;margin-right:2px}
+.cit-chip{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:500;
+  padding:3px 8px;border-radius:4px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;
+}
+.c-sop{background:var(--gold-light);color:#7a5500;border:1px solid #e8d090}
+.c-pn{background:var(--blue-light);color:#163d7a;border:1px solid #b8d0f0}
+.c-in{background:#f0efec;color:#555250;border:1px solid var(--border)}
+.c-web{background:var(--green-light);color:#145c3c;border:1px solid #a8dfc4}
+
+/* EXPAND */
+.exp-btn{
+  width:100%;padding:9px 20px;background:transparent;border:none;
+  border-bottom:1px solid transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  color:var(--text-3);transition:all 0.15s;text-align:left;
+}
+.exp-btn:hover{background:#fafaf8;color:var(--text-2)}
+.exp-btn.open{border-bottom-color:var(--border);color:var(--text-2)}
+.exp-ico{
+  width:14px;height:14px;flex-shrink:0;
+  transition:transform 0.22s;stroke:currentColor;
+}
+.exp-btn.open .exp-ico{transform:rotate(180deg)}
+
+/* DETAIL */
+.det-wrap{max-height:0;overflow:hidden;transition:max-height 0.35s ease}
+.det-wrap.open{max-height:640px}
+.det-inner{
+  padding:14px 20px 18px;font-size:13.5px;line-height:1.7;color:var(--text-2);
+  overflow-y:auto;max-height:620px;
+}
+.det-inner::-webkit-scrollbar{width:3px}
+.det-inner::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.det-inner p{margin-bottom:10px}.det-inner p:last-child{margin-bottom:0}
+.det-inner strong{color:var(--text);font-weight:600}
+.det-inner h3{
+  font-family:'Instrument Serif',serif;font-size:17px;color:var(--navy);
+  margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.det-inner h3:first-child{margin-top:0}
+.det-inner ul,.det-inner ol{padding-left:18px;margin-bottom:10px}
+.det-inner li{margin-bottom:4px}
+.det-inner code{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  background:#f0efec;padding:2px 5px;border-radius:3px;color:var(--navy);
+}
+
+/* SOURCE FOOTER */
+.src-foot{
+  padding:8px 20px;background:#fafaf8;
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+}
+.src-badge{
+  font-size:9.5px;font-weight:500;padding:2px 8px;border-radius:20px;
+  display:inline-flex;align-items:center;gap:4px;color:var(--text-3);
+  border:1px solid var(--border);background:var(--surface);
+  font-family:'JetBrains Mono',monospace;
+}
+.src-dot{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0}
+.sb-sop{color:#8a6200}.sb-pol{color:var(--blue)}.sb-not{color:var(--text-3)}.sb-web{color:var(--green)}
+
+/* THINKING */
+.thinking-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;border-top-left-radius:5px;
+  padding:18px 22px;box-shadow:0 1px 4px rgba(0,0,0,0.05);
+  display:flex;align-items:center;gap:14px;
+}
+.think-dots{display:flex;gap:5px;flex-shrink:0}
+.td{width:7px;height:7px;border-radius:50%;background:var(--gold-mid);opacity:0.3;animation:tdp 1.3s ease infinite}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tdp{0%,100%{opacity:0.2;transform:scale(0.75)}50%{opacity:1;transform:scale(1)}}
+.think-txt{font-size:13.5px;color:var(--text-2);font-style:italic}
+
+/* DISCLAIMER */
+.disclaimer{
+  text-align:center;font-size:10.5px;color:var(--text-3);margin-top:12px;
+  padding:8px 16px;
+}
+
+/* DOC STRIP */
+.doc-strip{
+  width:100%;background:var(--surface);border-top:1px solid var(--border);
+  padding:8px 32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  position:fixed;bottom:0;left:0;z-index:50;
+}
+.doc-strip-lbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);flex-shrink:0;margin-right:4px}
+.doc-tag{font-size:10px;color:var(--text-3);padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+
+/* SCROLL TO BOTTOM */
+.scrolldown{display:none}
+
+@media(max-width:600px){
+  .hero-title{font-size:28px}
+  .chips{gap:5px}
+  .top-bar{padding:0 16px}
+  .page{padding:24px 14px 100px}
+  .doc-strip{padding:8px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    </div>
+    <span class="logo-name">SBA<em>command</em></span>
+  </div>
+  <div class="top-right">
+    <span class="top-pill live">4 docs indexed</span>
+    <span class="top-pill">SBA 7(a) · 504 · ITL</span>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="page">
+
+  <!-- HERO (shown until first message) -->
+  <div class="hero" id="hero">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      SBA Mastery, On Demand
+    </div>
+    <h1 class="hero-title">SBA mastery,<br><em>on demand.</em></h1>
+    <p class="hero-sub">The command center for SBA lenders. Ask anything about financing, eligibility, structuring, or policy. Get a plain-English bottom line with the exact SOP citation attached.</p>
+
+    <div class="search-wrap">
+      <textarea id="ui" placeholder="e.g. Can a manufacturer hurt by Chinese imports qualify for an ITL loan?" rows="1"></textarea>
+      <button class="ask-btn" id="sbtn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+        Ask SBAcommand
+      </button>
+    </div>
+
+    <div class="chips">
+      <span class="chip" onclick="chip(this)">ITL import competition eligibility</span>
+      <span class="chip" onclick="chip(this)">FY2026 lender oversight fees</span>
+      <span class="chip" onclick="chip(this)">504 occupancy requirements</span>
+      <span class="chip" onclick="chip(this)">7(a) collateral rules over $350K</span>
+      <span class="chip" onclick="chip(this)">ESOP financing with SBA</span>
+      <span class="chip" onclick="chip(this)">Franchise eligibility requirements</span>
+    </div>
+  </div>
+
+  <!-- CONVERSATION (hidden until first message) -->
+  <div class="convo" id="convo" style="display:none"></div>
+
+  <!-- PERSISTENT SEARCH (shown after first message) -->
+  <div id="reply-search" style="display:none;margin-top:16px">
+    <div class="search-wrap">
+      <textarea id="ui2" placeholder="Ask a follow-up..." rows="1"></textarea>
+      <button class="ask-btn" id="sbtn2" onclick="send2()">
+        <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+        Ask
+      </button>
+    </div>
+    <div class="disclaimer">Not legal advice — always verify with your SBA counsel before lending decisions.</div>
+  </div>
+
+</div>
+
+<!-- DOC STRIP -->
+<div class="doc-strip">
+  <span class="doc-strip-lbl">Sources</span>
+  <span class="doc-tag">SOP 50 10 8 (Jun 2025)</span>
+  <span class="doc-tag">PN 5000-877629 (May 2026)</span>
+  <span class="doc-tag">IN 5000-878182 (Apr 2026)</span>
+  <span class="doc-tag">7(a) Pool Assemblers (Apr 2026)</span>
+</div>
+
+<script>
+const THINK_MSGS = [
+  "Diving deep. Hang tight!",
+  "Your credit folks are gonna love this...",
+  "Sifting through the SOP so you don't have to...",
+  "Command center is processing your request...",
+  "Reading all the fine print. Every. Single. Word.",
+  "Almost there — this one's worth the wait.",
+  "Hang on, checking with compliance...",
+  "Cross-referencing policy notices like it's our job. (It is.)",
+  "One moment — we're buried in Ch. 4 right now.",
+  "Finding the exact paragraph your underwriter needs...",
+  "Pulling this straight from the source. No hallucinations, we promise.",
+  "Your loan officer is going to look very smart right now.",
+  "Somewhere, an SBA attorney is nodding approvingly.",
+  "Checking the SOP, the PN, and our conscience.",
+  "This is the part where we earn our keep.",
+  "Don't worry — we actually read the whole thing.",
+  "Running this by the virtual credit committee...",
+  "Good question. Give us just a sec.",
+  "Doing the homework so you can skip it.",
+  "Flipping to the right page... we think it's around page 89...",
+  "The SOP is 400 pages. We've read all of them. Twice.",
+  "Currently arguing with ourselves about the footnotes.",
+  "Almost done — just triple-checking the collateral rules.",
+  "Your underwriter would be proud.",
+  "We asked. The SOP answered.",
+  "Less coffee, more citations. On it.",
+  "Quietly judging whoever wrote this section of the SOP...",
+  "If the SOP were a person, we'd be on a first-name basis by now.",
+  "Hold tight — good guidance takes a moment.",
+  "Translating bureaucratic legalese into plain English...",
+  "The answer is in here somewhere. We'll find it.",
+  "Rummaging through 400 pages of government PDF for you...",
+  "Fun fact: the SOP has 400 pages. Less fun: reading all of them.",
+  "Checking the regs so your credit memo doesn't have to.",
+  "One moment — we're on page 279. The ITL stuff is wild.",
+  "Consider this your compliance shortcut. You're welcome.",
+  "SBAcommand does not golf. It reads SOPs instead.",
+  "Fetching your answer. No SBA form 1919 required.",
+  "Hang tight — this is faster than calling your SBA rep, we promise.",
+  "SBAcommand is locked in. Stand by.",
+  "Somewhere a compliance officer is smiling.",
+  "We read the Policy Notice so you don't have to print it.",
+  "Structuring the perfect answer like a well-underwritten loan...",
+  "Cross-referencing like our guarantee depends on it.",
+  "Your answer is being carefully crafted, not hallucinated.",
+  "SOP 50 10 8 is a lot. We've got it handled.",
+  "Just a moment — we're deep in the footnotes.",
+  "The guidance is clear. The SOP is not. That's why we're here.",
+  "Don't put this in the credit memo yet. Almost done.",
+];
+
+const SP = `You are SBAcommand, an expert AI assistant for SBA financing, loan structuring, and policy. You serve SBA lenders, CDFIs, and lending counsel who need fast, precise, citation-backed answers.
+
+━━ RESPONSE FORMAT — FOLLOW EXACTLY, EVERY TIME ━━
+Structure every answer with EXACTLY these four labeled sections in order:
+
+BOTTOM_LINE: [3 sentences maximum. Direct answer — lead with yes/no if applicable. State the most critical threshold, amount, or requirement. Written for someone with 10 seconds. No preamble, no hedging, no "according to".]
+
+CITATIONS: [Pinpoint references separated by | . Format: "SOP 50 10 8, p.[N], §[Section.Ch.Para]" or "PN 5000-877629, p.[N], §[Para]" or "IN 5000-878182, p.[N]". Include page numbers and paragraph letters. Example: SOP 50 10 8, p.89, §A.Ch.5.A | SOP 50 10 8, p.27, §A.Ch.1.E]
+
+DETAIL: [Full supporting analysis. Context, conditions, exceptions, step-by-step requirements, cross-references, practical lender notes. Use ### headers for complex topics. Be thorough.]
+
+SOURCES_USED: [comma-separated codes only from: SOP_50_10_8, PN_5000-877629, IN_5000-878182, POOL_ASSEMBLERS]
+
+RULES: Never omit a section. Never swap order. BOTTOM_LINE ≤3 sentences. CITATIONS must have page + section refs. If a Policy Notice supersedes SOP, say so in BOTTOM_LINE. No disclaimer in BOTTOM_LINE.
+
+━━ KNOWLEDGE BASE ━━
+
+DOCUMENT 1: SOP 50 10 8 — Lender and Development Company Loan Programs
+Effective: June 1, 2025 | Replaces: SOP 50 10 7.1
+
+PAGE REFERENCE MAP (use for citations):
+p.13–40: §A.Ch.1 — Eligibility | p.18–27: §A.Ch.1.E — Ineligible businesses
+p.27–31: §A.Ch.1.F — Non-U.S. citizens | p.31–38: §A.Ch.1.G — Franchises
+p.38–40: §A.Ch.1.H — Credit elsewhere | p.41–45: §A.Ch.2.A — EPCs
+p.45–46: §A.Ch.2.B — ESOPs | p.47–48: §A.Ch.2.D — ROBS/401k
+p.49–51: §A.Ch.3.A — Eligible uses | p.51–52: §A.Ch.3.B — Ineligible uses
+p.52–56: §A.Ch.3.C — Occupancy/Leasing | p.59–67: §A.Ch.4.C — Guarantee fees
+p.68–88: §A.Ch.4.D–E — Agent fees | p.89: §A.Ch.5.A — Personal guaranties
+p.90–93: §A.Ch.5.B — IRS transcripts | p.93–97: §A.Ch.5.C — Insurance
+p.113+: §B.Ch.1 — Standard 7(a) >$350K | p.121: §B.Ch.1.B — Maturity/rates
+p.129+: §B.Ch.1.C — Collateral/credit | p.149: §B.Ch.2 — Small/Express
+p.157: §B.Ch.2.B — SBA Express | p.189: §B.Ch.3 — CAPLines
+p.229: §B.Ch.4.A — Export Express | p.255: §B.Ch.4.B — EWCP
+p.279–310: §B.Ch.4.C — ITL (SUPERSEDED by PN 5000-877629 eff. May 1 2026)
+p.311: §B.Ch.5.A — E-Tran/disbursement | p.329: §C.Ch.1.A — 504 eligibility
+p.331: §C.Ch.1.B — 504 structure | p.336: §C.Ch.1.C — 504 proceeds/occupancy
+p.352: §C.Ch.1.E — 504 job creation
+
+SECTION A — Core Requirements:
+Ch.1 Eligibility: Operating, for profit, U.S.-located, SBA size-compliant. Ineligible: passive (EPC exception), gambling, cannabis, adult entertainment, nonprofits, government, lenders, life insurance, speculative.
+Franchises: must be on SBA Franchise Directory or receive individual SBA eligibility determination; must maintain independent economic significance [p.31–38, §A.Ch.1.G].
+Credit elsewhere: lender must certify; not required for SBA Express or Export Express [p.38–40, §A.Ch.1.H].
+Ch.2: EPC — both EPC and OC must guarantee [p.41–45, §A.Ch.2.A]. ESOP — trust and OC eligible borrowers [p.45–46, §A.Ch.2.B]. ROBS — usable as equity injection; IRS/ERISA compliance required [p.47–48, §A.Ch.2.D].
+Ch.3 Uses: W/C, equipment, owner-occupied RE (51% existing/60% new), business acquisition, debt refi, leasehold improvements. Ineligible: distributions, delinquent taxes, parent equity, floor plan (except CAPLines).
+Ch.4 Guarantee Fees [p.59–67, §A.Ch.4.C]: ≤$150K: 0% (waived); $150K–$700K: 2% of guaranteed portion; $700K–$5M: 3.5% first $1M + 3.75% above; Annual service fee: 0.55%.
+Ch.5: Personal guaranty required all ≥20% owners, unlimited [p.89, §A.Ch.5.A]. Spouse guaranty if community property state. IRS 4506-C required [p.90–93]. Life insurance on key person; hazard on collateral; flood if SFHA [p.93–97, §A.Ch.5.C].
+
+SECTION B — 7(a) Specific:
+Standard 7(a) >$350K: Max $5M loan; 75% guarantee (>$150K), 85% (≤$150K). Maturity: 10 yrs W/C or equipment; 25 yrs RE. Collateral: all available required; real estate lien if significant equity; shortfall OK if repayment demonstrated. Equity injection: 10%+ minimum for startups/acquisitions [p.113–148].
+SBA Express: Max $500K; 50% guarantee; lender's own forms; revolving LOC up to 10 yrs [p.149–188].
+CAPLines: 4 types (Seasonal, Contract, Builders, WC); max $5M; WC needs borrowing base certificate [p.189–226].
+
+SECTION C — 504:
+Alternative size: net worth ≤$20M AND avg net income ≤$6.5M (2-yr avg, after tax) [p.329, §C.Ch.1.A].
+Structure: TPL 50% first lien / SBA 40% second lien / Borrower 10% equity (15% startup or special-purpose; 20% both) [p.331, §C.Ch.1.B].
+Max SBA debenture: $5.5M general / $5.5M manufacturing / $5.5M energy (stackable) [p.336, §C.Ch.1.C].
+Occupancy: ≥51% existing; ≥60% new construction. Job creation: 1 job per $90K SBA debenture, OR public policy goal [p.352, §C.Ch.1.E].
+
+━━
+
+DOCUMENT 2: Policy Notice 5000-877629 — ITL Program Updates
+Eff: May 1, 2026 | Exp: Jun 1, 2027 | Signed: Kelly Loeffler, SBA Administrator
+SUPERSEDES SOP 50 10 8, p.279–310 (§B.Ch.4.C).
+
+ELIGIBILITY — Two paths [PN p.2, §C.1]:
+a. Export Development/Expansion: export business plan + projection required; indirect exports count; verify Ex-Im Country Limitation Schedule [PN p.2–3, §C.1.a].
+b. Import Competition (NEW): injury from foreign competition with financial statements. Pre-approved industries — NO additional documentation needed [PN p.3, §C.1.b]:
+   Manufacturing: ALL NAICS 31, 32, 33.
+   Food Supply Chain: NAICS 1111, 1112, 1113, 1121, 1122, 1123, 1124, 1125, 1129, 1141, 1151, 1152, 423820, 4244, 4245, 424910, 445110, 484220, 484230, 493120, 493130.
+   Note: NAICS 484220/484230 = refrigerated/frozen trucking, farm products, grain, livestock only.
+INELIGIBLE [PN p.5, §C.1.d]: NAICS 721 (Accommodation), NAICS 457 (Gasoline Stations).
+ELIGIBLE USES [PN p.5, §C.2.a.i–ii]: Facilities/equipment acquisition, construction, renovation; working capital (max $2M); debt refinancing (unchanged).
+CHANGES OF OWNERSHIP [PN p.5, §C.2.a.iv]: Export path: NOT eligible — change between existing owners or <100% acquisition [PN p.5, §C.2.a.iv.c]. Import path: NOT eligible UNLESS — ≥2 full FY operating + acquiring same-NAICS business; OR partial COO with ≥1 original owner remaining; OR employees/ESOP purchasing [PN p.5, §C.2.a.iv.d].
+LIEN: First lien required. Policy exception from D/FA for second lien; request: 7adelegatedloanapps@sba.gov [PN p.6, §C.2.c.ii].
+ITL GUARANTEE: 90%.
+
+━━
+
+DOCUMENT 3: Information Notice 5000-878182 — FY2026 Lender Oversight Fee Schedule
+Eff: Apr 14, 2026 | Exp: Apr 14, 2027 | Director: Susan Streich, OCRM
+OCRM fees charged to LENDERS (not borrower guarantee fees).
+
+FY2026 FEES [IN p.2] per $1M in 7(a) guaranteed dollars outstanding:
+Non-delegated: $128.19/million (monitoring + other oversight).
+Delegated authority: $144.64/million (adds ~$16.45 for Delegated Authority Reviews).
+Prior: $131.60/$148.74 (SBA Supervised); $136.48/$153.62 (Federally Regulated) — now unified.
+PPP loans excluded. Portfolio size = end of prior FY. FY2026 = Oct 1 2025 – Sep 30 2026.
+Specific review fees (Desktop, Targeted, Limited/Full Scope, Other) billed post-review at SBA actual cost.
+Questions: creditriskmgt@sba.gov
+
+━━
+
+DOCUMENT 4: Active SBA 7(a) Loan Pool Assemblers — Updated Apr 10, 2026
+20 active assemblers: BMO Capital Markets, Brean Capital, Cantor Fitzgerald, Carty Harding & Hearn, Cohen & Company Securities, FHN Financial Capital Markets, J.P. Morgan Securities, Momentus Securities, Odeon Capital Group, Oppenheimer & Co., Paragon Bank, Piper Sandler (2 contacts), Raymond James Bank, Santander US Capital Markets, SouthState Bank, Stifel Nicolaus, Memphis Capital, StoneX Financial, Wells Fargo Securities.`;
+
+let history = [], loading = false, eid = 0, started = false;
+
+function parse(raw) {
+  const get = lbl => {
+    const r = new RegExp(`${lbl}:\\s*([\\s\\S]*?)(?=\\n(?:BOTTOM_LINE|CITATIONS|DETAIL|SOURCES_USED):|$)`, 'i');
+    const m = raw.match(r);
+    return m ? m[1].trim() : '';
+  };
+  return { bl: get('BOTTOM_LINE'), cit: get('CITATIONS'), det: get('DETAIL'), src: get('SOURCES_USED') };
+}
+
+function citChips(str) {
+  if (!str) return '';
+  return str.split('|').map(c => {
+    c = c.trim(); if (!c) return '';
+    let cls = 'cit-chip ';
+    if (c.includes('PN ') || c.includes('877629')) cls += 'c-pn';
+    else if (c.includes('IN ') || c.includes('878182')) cls += 'c-in';
+    else if (/web|sba\.gov/i.test(c)) cls += 'c-web';
+    else cls += 'c-sop';
+    return `<span class="${cls}">📄 ${c}</span>`;
+  }).join('');
+}
+
+function srcBadges(str) {
+  if (!str) return '';
+  const m = { SOP_50_10_8: ['SOP 50 10 8', 'sb-sop'], 'PN_5000-877629': ['PN 5000-877629', 'sb-pol'], 'IN_5000-878182': ['IN 5000-878182', 'sb-not'], POOL_ASSEMBLERS: ['Pool Assemblers', 'sb-not'], WEB_SEARCH: ['SBA.gov / Web', 'sb-web'] };
+  return str.split(',').map(s => { s = s.trim(); const v = m[s]; return v ? `<span class="src-badge ${v[1]}"><span class="src-dot"></span>${v[0]}</span>` : ''; }).join('');
+}
+
+function md(t) {
+  return t
+    .replace(/### (.+)/g, '<h3>$1</h3>')
+    .replace(/## (.+)/g, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n- /g, ' • ')
+    .replace(/\n/g, ' ');
+}
+
+function tog(id) {
+  const btn = document.getElementById('b' + id), det = document.getElementById('d' + id);
+  const open = det.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  btn.querySelector('span').textContent = open ? 'Hide full analysis' : 'Show full analysis';
+  setTimeout(() => { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }, 380);
+}
+
+function randomThink() {
+  return THINK_MSGS[Math.floor(Math.random() * THINK_MSGS.length)];
+}
+
+function addUserMsg(txt) {
+  if (!started) switchToConvo();
+  const convo = document.getElementById('convo');
+  const d = document.createElement('div');
+  d.className = 'turn-user';
+  const safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  d.innerHTML = `<div class="user-bubble">${safe}</div>`;
+  convo.appendChild(d);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function addThinking() {
+  const convo = document.getElementById('convo');
+  const d = document.createElement('div');
+  d.className = 'turn-ai'; d.id = 'thinking-turn';
+  // Pick one phrase per search — no cycling
+  const phrase = randomThink();
+  d.innerHTML = `<div class="thinking-wrap"><div class="think-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div><div class="think-txt">${phrase}</div></div>`;
+  convo.appendChild(d);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function removeThinking() {
+  document.getElementById('thinking-turn')?.remove();
+}
+
+function addAIMsg(content) {
+  const { bl, cit, det, src } = parse(content);
+  const id = 'e' + (++eid);
+  const chips = citChips(cit);
+  const badges = srcBadges(src);
+
+  const blHtml = bl ? `<div class="bl-wrap"><div class="bl-label"><div class="bl-label-line"></div><span class="bl-label-txt">Bottom Line</span></div><div class="bl-text">${md(bl)}</div></div>` : '';
+  const citHtml = chips ? `<div class="cit-wrap"><span class="cit-eyebrow">Cite</span>${chips}</div>` : '';
+  const detHtml = det ? `<button class="exp-btn" id="b${id}" onclick="tog('${id}')"><span>Show full analysis</span><svg class="exp-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button><div class="det-wrap" id="d${id}"><div class="det-inner"><p>${md(det)}</p></div></div>` : '';
+  const footHtml = badges ? `<div class="src-foot">${badges}</div>` : '';
+  const fallback = (!bl && !det) ? `<div style="padding:16px 20px;font-size:13.5px;line-height:1.7;color:var(--text-2)"><p>${md(content)}</p></div>` : '';
+
+  const convo = document.getElementById('convo');
+  const d = document.createElement('div');
+  d.className = 'turn-ai';
+  d.innerHTML = `<div class="ai-card">${blHtml}${citHtml}${detHtml}${footHtml}${fallback}</div>`;
+  convo.appendChild(d);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function switchToConvo() {
+  started = true;
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('convo').style.display = 'flex';
+  document.getElementById('reply-search').style.display = 'block';
+}
+
+async function callAPI(msgs) {
+  // Point to your Vercel URL once deployed: https://sbacommand.com/api/chat
+  // For local dev with `vercel dev`: use '/api/chat'
+  const API_URL = '/api/chat';
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: msgs }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 429) throw new Error(data.error || 'Rate limit reached. Please wait a moment and try again.');
+    throw new Error(data.error || `Request failed (${r.status}).`);
+  }
+  if (!data.content) throw new Error('No response content returned.');
+  return data.content;
+}
+
+async function runQuery(txt) {
+  if (loading || !txt) return;
+  loading = true;
+  setDisabled(true);
+  addUserMsg(txt);
+  history.push({ role: 'user', content: txt });
+  addThinking();
+  try {
+    const rep = await callAPI(history);
+    removeThinking();
+    addAIMsg(rep);
+    history.push({ role: 'assistant', content: rep });
+  } catch (e) {
+    removeThinking();
+    const convo = document.getElementById('convo');
+    const err = document.createElement('div');
+    err.className = 'turn-ai';
+    err.innerHTML = `<div class="ai-card"><div style="padding:14px 20px;font-size:13px;color:#a03030">Error: ${e.message || 'Could not reach the AI. Please try again.'}</div></div>`;
+    convo.appendChild(err);
+    history.pop();
+  }
+  loading = false;
+  setDisabled(false);
+  document.getElementById(started ? 'ui2' : 'ui').focus();
+}
+
+function setDisabled(v) {
+  ['sbtn', 'sbtn2'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = v; });
+}
+
+function send() {
+  const v = document.getElementById('ui').value.trim();
+  document.getElementById('ui').value = ''; document.getElementById('ui').style.height = 'auto';
+  runQuery(v);
+}
+
+function send2() {
+  const v = document.getElementById('ui2').value.trim();
+  document.getElementById('ui2').value = ''; document.getElementById('ui2').style.height = 'auto';
+  runQuery(v);
+}
+
+function chip(el) { runQuery(el.textContent.trim()); }
+
+// Auto-resize textareas
+['ui', 'ui2'].forEach(id => {
+  const ta = document.getElementById(id);
+  if (!ta) return;
+  ta.addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 110) + 'px'; });
+  ta.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      id === 'ui' ? send() : send2();
+    }
+  });
+});
+</script>
+</body>
+</html>
